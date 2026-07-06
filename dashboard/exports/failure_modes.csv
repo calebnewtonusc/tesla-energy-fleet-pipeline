@@ -1,0 +1,13 @@
+category,event_count,dimension
+state_of_charge_low,16667,alert_type
+communication_loss,16667,alert_type
+over_temperature,16667,alert_type
+inverter_fault,16667,alert_type
+grid_disconnect,16666,alert_type
+firmware_mismatch,16666,alert_type
+1.44.0,1499308,firmware_faults
+2.0.1,1498433,firmware_faults
+2.2.3,499654,firmware_faults
+1.46.0,499349,firmware_faults
+1.45.2,499342,firmware_faults
+2.1.0,499334,firmware_faults

@@ -1,0 +1,35 @@
+=== GENERATE ===
+============================================================
+VERIFIED telemetry rows written: 100,000,000
+Generation + write time: 106.3s
+Read-back count time: 1.4s
+Alerts: 100,000  Tickets: 50,000
+============================================================
+=== ELT ===
+bronze.sites: 2,000 rows
+bronze.devices: 12,000 rows
+bronze.firmware_versions: 6 rows
+bronze.site_alerts: 100,000 rows
+bronze.service_tickets: 50,000 rows
+[PASS] schema_drift: missing=[] added=[] type_mismatches=[]
+[PASS] duplicate_events: 160866 duplicate telemetry rows found
+[PASS] sensor_outliers: 0.1705% of readings out of physical range
+[PASS] missing_telemetry: 12000/12000 devices reported (100.00%)
+[PASS] stale_reports: 0 devices stale > 6.0h (0.00%)
+[PASS] site_downtime_anomaly: 2/2000 sites exceed 3.0-sigma downtime threshold of 7.348%
+silver.telemetry: 99,839,134 rows
+silver.sites: 2,000 rows
+silver.devices: 12,000 rows
+silver.firmware_versions: 6 rows
+silver.site_alerts: 100,000 rows
+silver.service_tickets: 50,000 rows
+[PASS] duplicate_events: 0 duplicate telemetry rows found
+[PASS] missing_telemetry: 12000/12000 devices reported (100.00%)
+gold.fleet_availability: 150 rows
+gold.failure_modes: 12 rows
+gold.alert_frequency: 540 rows
+gold.firmware_cohort_performance: 6 rows
+gold.backlog_risk: 27,496 rows
+gold.technician_prioritization: 2,000 rows
+Pipeline complete: bronze -> DQ -> silver -> DQ -> gold
+"/Users/joelnewton/Desktop/Data Engineering/.venv/bin/python" -m  all  0.75s user 1.75s system 0% cpu 38:13.50 total

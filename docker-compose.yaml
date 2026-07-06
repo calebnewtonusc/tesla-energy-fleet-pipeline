@@ -1,0 +1,69 @@
+# Local Airflow stack for the Tesla Energy ELT DAG.
+#
+# This runs the Airflow scheduler, webserver, and a Postgres metadata database.
+# The dags directory is mounted so tesla_energy_elt_dag.py is picked up. The
+# heavy Spark jobs are designed to run against the project virtual environment
+# on the host; inside the container the DAG parses and can drive a small sample
+# via the packaged pyspark. The same DAG scales to the full 100M-row run when
+# TESLA_ENERGY_ROWS is set and pointed at a host with sufficient memory.
+
+x-airflow-common: &airflow-common
+  image: apache/airflow:2.10.3-python3.11
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    TESLA_ENERGY_PROJECT_ROOT: /opt/project
+    TESLA_ENERGY_PYTHON: python
+    TESLA_ENERGY_ROWS: "500000"
+    _PIP_ADDITIONAL_REQUIREMENTS: "pyspark==3.5.4 pandas==2.2.3 pyarrow==17.0.0"
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./src:/opt/project/src
+    - ./scripts:/opt/project/scripts
+    - ./data:/opt/project/data
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 10s
+      retries: 5
+    volumes:
+      - postgres-db:/var/lib/postgresql/data
+
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db migrate
+        airflow users create \
+          --username admin --password admin \
+          --firstname admin --lastname admin \
+          --role Admin --email admin@example.com
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "8080:8080"
+    restart: always
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    restart: always
+
+volumes:
+  postgres-db:
